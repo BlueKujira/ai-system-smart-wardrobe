@@ -1,1 +1,4 @@
-
+/mlruns/1
+/data_cnn.csv
+/preprocessor.joblib
+/model
