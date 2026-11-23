@@ -1,0 +1,322 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Умный гардероб — API распознавания одежды",
+    "description": "ЛР № 7. Confidence не является калиброванной вероятностью. Погода выводится правилом из сезона; подбор образа — отдельная функция.",
+    "version": "1.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Состояние"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "tags": [
+          "Состояние"
+        ],
+        "summary": "Ready",
+        "operationId": "ready_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "503": {
+            "description": "Модель недоступна"
+          }
+        }
+      }
+    },
+    "/api/v1/predict": {
+      "post": {
+        "tags": [
+          "Распознавание"
+        ],
+        "summary": "Predict",
+        "operationId": "predict_api_v1_predict_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CNNRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CNNResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Неверный или отсутствующий токен"
+          },
+          "403": {
+            "description": "Нет права распознавания"
+          },
+          "413": {
+            "description": "Тело запроса превышает 2 МБ"
+          },
+          "422": {
+            "description": "Некорректный запрос или изображение"
+          },
+          "429": {
+            "description": "Квота исчерпана, см. Retry-After"
+          },
+          "503": {
+            "description": "Расчет недоступен"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CNNAttributes": {
+        "properties": {
+          "gender": {
+            "type": "integer",
+            "maximum": 4.0,
+            "minimum": 0.0,
+            "title": "Gender"
+          },
+          "masterCategory": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Mastercategory"
+          },
+          "subCategory": {
+            "type": "integer",
+            "maximum": 44.0,
+            "minimum": 0.0,
+            "title": "Subcategory"
+          },
+          "articleType": {
+            "type": "integer",
+            "maximum": 140.0,
+            "minimum": 0.0,
+            "title": "Articletype"
+          },
+          "baseColour": {
+            "type": "integer",
+            "maximum": 45.0,
+            "minimum": 0.0,
+            "title": "Basecolour"
+          },
+          "season": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Season"
+          },
+          "usage": {
+            "type": "integer",
+            "maximum": 7.0,
+            "minimum": 0.0,
+            "title": "Usage"
+          },
+          "weather": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Weather"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "gender",
+          "masterCategory",
+          "subCategory",
+          "articleType",
+          "baseColour",
+          "season",
+          "usage",
+          "weather"
+        ],
+        "title": "CNNAttributes"
+      },
+      "CNNRequest": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Item Id",
+            "description": "ID вещи, не признак модели",
+            "default": "ITEM_DEMO"
+          },
+          "image_path": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+            "title": "Image Path",
+            "description": "Относительный путь внутри tests/ или uploads/ на сервере"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "image_path"
+        ],
+        "title": "CNNRequest"
+      },
+      "CNNResult": {
+        "properties": {
+          "trace_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Trace Id"
+          },
+          "item_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Item Id"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ml_model",
+              "fallback_rule"
+            ],
+            "title": "Source"
+          },
+          "attributes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CNNAttributes"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attribute_labels": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribute Labels"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "model_version": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Model Version"
+          },
+          "needs_human_review": {
+            "type": "boolean",
+            "title": "Needs Human Review"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "classified",
+              "manual_check"
+            ],
+            "title": "Decision"
+          },
+          "threshold_used": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Threshold Used"
+          },
+          "degraded": {
+            "type": "boolean",
+            "title": "Degraded"
+          },
+          "timestamp_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp Utc"
+          },
+          "latency_ms": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Latency Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "trace_id",
+          "item_id",
+          "source",
+          "attributes",
+          "attribute_labels",
+          "confidence",
+          "model_version",
+          "needs_human_review",
+          "decision",
+          "threshold_used",
+          "degraded",
+          "timestamp_utc",
+          "latency_ms"
+        ],
+        "title": "CNNResult"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

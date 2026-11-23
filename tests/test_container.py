@@ -1,40 +1,28 @@
-import requests
+"""Optional live HTTP checks. Start a real API and opt in with LIVE_API_URL."""
 import os
+import pytest
+import requests
 
-BASE_URL = "http://localhost:8000"
+pytestmark = pytest.mark.live
+BASE_URL = os.getenv("LIVE_API_URL", "")
 
-def test_container_health():
-    res = requests.get(f"{BASE_URL}/health")
-    assert res.status_code == 200
-    data = res.json()
-    assert data["status"] == "ok"
-    assert "model_version" in data
+@pytest.fixture(scope="module")
+def live_api():
+    if not BASE_URL:
+        pytest.skip("Set LIVE_API_URL and APP_DEMO_TOKEN to test an already-running server")
+    return BASE_URL.rstrip("/"), {"Authorization": "Bearer " + os.environ["APP_DEMO_TOKEN"]}
 
-def test_container_predict_real():
-    test_image_path = "tests/test_image1.jpg" 
-    
-    assert os.path.exists(test_image_path), f"Картинка {test_image_path} не найдена!"
+def test_live_health(live_api):
+    url, _ = live_api
+    assert requests.get(url + "/health", timeout=10).status_code == 200
+    assert requests.get(url + "/ready", timeout=30).status_code == 200
 
-    payload = {"image_path": test_image_path}
-    res = requests.post(f"{BASE_URL}/predict", json=payload)
-    
-    assert res.status_code == 200, f"Ошибка инференса: {res.text}"
-    data = res.json()
-    
-    assert "attributes" in data
-    assert "confidence" in data
-    assert "model_version" in data
-    assert "trace_id" in data           
-    assert "source" in data             
-
-    attrs = data["attributes"]
-    assert 0 <= attrs["gender"] <= 4
-    assert 0 <= attrs["season"] <= 3
-    assert 0.0 <= data["confidence"] <= 1.0
-
-def test_container_predict_bad_input():
-    payload = {"image_path": "non_existent.jpg"}
-    res = requests.post(f"{BASE_URL}/predict", json=payload)
-    
-    assert res.status_code == 200
-    assert res.json()["source"] == "fallback_rule"
+def test_live_real_prediction(live_api):
+    url, headers = live_api
+    r = requests.post(url + "/api/v1/predict",
+        json={"item_id": "LIVE_001", "image_path": "tests/test_image1.jpg"},
+        headers=headers, timeout=30)
+    assert r.status_code == 200
+    assert r.json()["source"] == "ml_model"
+    assert r.json()["degraded"] is False
+    assert r.json()["model_version"] == "1.0.0"

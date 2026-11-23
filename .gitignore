@@ -216,3 +216,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local laboratory credentials and uploads
+.local-secrets.json
+uploads/*
+!uploads/.gitkeep
+
+# Lab 8 runtime and local credentials
+.local-secrets8.json
+.runtime/

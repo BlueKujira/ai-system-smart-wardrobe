@@ -1,0 +1,11 @@
+{"timestamp": "2026-11-23 19:50:37,551", "level": "ERROR", "logger": "wardrobe_api", "message": "model_load_failed", "error_type": "ModelUnavailableError"}
+{"timestamp": "2026-11-23 19:50:37,635", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "c474eb5d-182e-4108-ab5a-422b8d373455", "status": 200, "latency_ms": 2.054}
+INFO:     127.0.0.1:50429 - "GET /health HTTP/1.1" 200 OK
+{"timestamp": "2026-11-23 19:50:37,650", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "2632f8ea-3b98-4446-a255-a50955c3e939", "status": 200, "latency_ms": 0.879}
+INFO:     127.0.0.1:50432 - "GET /health HTTP/1.1" 200 OK
+{"timestamp": "2026-11-23 19:50:37,654", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "f87cb1b3-70f3-4478-a1f7-64a2cc413a4e", "status": 503, "latency_ms": 1.397}
+INFO:     127.0.0.1:50433 - "GET /ready HTTP/1.1" 503 Service Unavailable
+{"timestamp": "2026-11-23 19:50:37,685", "level": "WARNING", "logger": "wardrobe_api", "message": "inference_unavailable", "trace_id": "2867f6c1-08ee-4a5f-bc8e-1f4437d2fd36", "error_type": "RuntimeError"}
+{"timestamp": "2026-11-23 19:50:37,685", "level": "INFO", "logger": "wardrobe_api", "message": "inference", "trace_id": "2867f6c1-08ee-4a5f-bc8e-1f4437d2fd36", "source": "fallback_rule", "degraded": true, "model_version": "unavailable", "confidence": null, "latency_ms": 24.886599996534642}
+{"timestamp": "2026-11-23 19:50:37,686", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "2867f6c1-08ee-4a5f-bc8e-1f4437d2fd36", "status": 200, "latency_ms": 29.64}
+INFO:     127.0.0.1:50434 - "POST /api/v1/predict HTTP/1.1" 200 OK

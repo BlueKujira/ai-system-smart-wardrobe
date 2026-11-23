@@ -1,0 +1,4 @@
+﻿requested_at,action,item_id,filename,temperature,occasion,rain,status,confidence,decision,source,model_version,trace_id,server_ms,client_ms,error_code
+2026-11-23T15:23:18.656664+00:00,recognition,LIVE8_001,test_image1.jpg,,,,success,0.741616000022207,,ml_model,1.0.0,2656996d-d833-44a9-aac2-4d6580101b5e,,,
+2026-11-23T15:23:18.683446+00:00,recognition,LIVE8_001,test_image1.jpg,,,,error,,,,,,,,401
+2026-11-23T15:23:18.698733+00:00,recognition,LIVE8_001,test_image1.jpg,,,,error,,,,,,,,403

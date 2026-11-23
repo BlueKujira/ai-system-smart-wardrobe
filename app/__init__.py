@@ -1,2 +1,1 @@
-from .schemas import CNNRequest, CNNAttributes, CNNResult,ComponentError, InvalidInputError, ModelUnavailableError
-from .service import CNNService
+"""Smart Wardrobe backend. Package import does not load ML artifacts."""

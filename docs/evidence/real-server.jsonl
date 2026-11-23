@@ -1,0 +1,37 @@
+{"timestamp": "2026-11-23 19:50:32,895", "level": "INFO", "logger": "wardrobe_api", "message": "model_loaded"}
+{"timestamp": "2026-11-23 19:50:32,981", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "95ef8285-9a51-498e-a998-4017eeb160a9", "status": 200, "latency_ms": 1.684}
+INFO:     127.0.0.1:50402 - "GET /health HTTP/1.1" 200 OK
+{"timestamp": "2026-11-23 19:50:32,996", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "9a80c6b3-0b6d-40aa-ab9b-00910b964f20", "status": 200, "latency_ms": 0.629}
+INFO:     127.0.0.1:50404 - "GET /health HTTP/1.1" 200 OK
+{"timestamp": "2026-11-23 19:50:33,011", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "791696b2-b3fc-447b-a52b-0bdbc6c5aa50", "status": 200, "latency_ms": 0.609}
+INFO:     127.0.0.1:50405 - "GET /ready HTTP/1.1" 200 OK
+{"timestamp": "2026-11-23 19:50:33,121", "level": "INFO", "logger": "wardrobe_api", "message": "inference", "trace_id": "bd2ce078-f1ff-495c-8da7-19e840fb9e79", "source": "ml_model", "degraded": false, "model_version": "1.0.0", "confidence": 0.742979205080441, "latency_ms": 93.38519999801065}
+{"timestamp": "2026-11-23 19:50:33,122", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "bd2ce078-f1ff-495c-8da7-19e840fb9e79", "status": 200, "latency_ms": 96.781}
+INFO:     127.0.0.1:50406 - "POST /api/v1/predict HTTP/1.1" 200 OK
+{"timestamp": "2026-11-23 19:50:33,135", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "c79a6089-1ac1-4f2d-8ce9-7f545c22288e", "status": 401, "latency_ms": 0.909}
+INFO:     127.0.0.1:50408 - "POST /api/v1/predict HTTP/1.1" 401 Unauthorized
+{"timestamp": "2026-11-23 19:50:33,150", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "fbbc7ac2-ce5b-4aea-8094-738a1b9056ce", "status": 401, "latency_ms": 0.96}
+INFO:     127.0.0.1:50409 - "POST /api/v1/predict HTTP/1.1" 401 Unauthorized
+{"timestamp": "2026-11-23 19:50:33,168", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "4e509df1-bd9c-465a-9204-fb9af0839976", "status": 403, "latency_ms": 2.253}
+INFO:     127.0.0.1:50410 - "POST /api/v1/predict HTTP/1.1" 403 Forbidden
+{"timestamp": "2026-11-23 19:50:33,171", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "7da91405-19f5-4c28-bbd3-dbb6956148ec", "status": 422, "latency_ms": 1.282}
+INFO:     127.0.0.1:50411 - "POST /api/v1/predict HTTP/1.1" 422 Unprocessable Entity
+{"timestamp": "2026-11-23 19:50:33,199", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "d63c6b74-ca06-495e-8afb-bacf3941d811", "status": 422, "latency_ms": 2.462}
+INFO:     127.0.0.1:50412 - "POST /api/v1/predict HTTP/1.1" 422 Unprocessable Entity
+{"timestamp": "2026-11-23 19:50:34,262", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "789ec1fe-cda4-4e51-aa55-9f4d11dbaaae", "status": 422, "latency_ms": 2.613}
+INFO:     127.0.0.1:50413 - "POST /api/v1/predict HTTP/1.1" 422 Unprocessable Entity
+{"timestamp": "2026-11-23 19:50:34,268", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "e9e8fecd-3040-4fd7-8bb1-51b99e17df61", "status": 422, "latency_ms": 2.444}
+INFO:     127.0.0.1:50414 - "POST /api/v1/predict HTTP/1.1" 422 Unprocessable Entity
+{"timestamp": "2026-11-23 19:50:34,294", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "2b6b52c5-b729-46b7-a96d-3eaf64b3334b", "status": 422, "latency_ms": 3.681}
+INFO:     127.0.0.1:50415 - "POST /api/v1/predict HTTP/1.1" 422 Unprocessable Entity
+{"timestamp": "2026-11-23 19:50:34,298", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "385b5191-1b86-4384-8e36-3299b35eefcc", "status": 422, "latency_ms": 2.394}
+INFO:     127.0.0.1:50416 - "POST /api/v1/predict HTTP/1.1" 422 Unprocessable Entity
+{"timestamp": "2026-11-23 19:50:34,303", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "66b91b20-2091-4e3d-a245-3fa584691756", "status": 422, "latency_ms": 2.45}
+INFO:     127.0.0.1:50417 - "POST /api/v1/predict HTTP/1.1" 422 Unprocessable Entity
+{"timestamp": "2026-11-23 19:50:34,322", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "c014ea38-38c1-42fa-bc29-598f7fc1add1", "status": 429, "latency_ms": 1.331}
+INFO:     127.0.0.1:50418 - "POST /api/v1/predict HTTP/1.1" 429 Too Many Requests
+{"timestamp": "2026-11-23 19:50:35,432", "level": "INFO", "logger": "wardrobe_api", "message": "inference", "trace_id": "42e20cc1-9973-4bd1-838b-2d3e9b6a70a5", "source": "ml_model", "degraded": false, "model_version": "1.0.0", "confidence": 0.742979205080441, "latency_ms": 44.882599999255035}
+{"timestamp": "2026-11-23 19:50:35,433", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "42e20cc1-9973-4bd1-838b-2d3e9b6a70a5", "status": 200, "latency_ms": 48.198}
+INFO:     127.0.0.1:50419 - "POST /api/v1/predict HTTP/1.1" 200 OK
+{"timestamp": "2026-11-23 19:50:35,453", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "12489015-0f64-499f-a408-16b0f559b24b", "status": 200, "latency_ms": 8.098}
+INFO:     127.0.0.1:50420 - "GET /openapi.json HTTP/1.1" 200 OK

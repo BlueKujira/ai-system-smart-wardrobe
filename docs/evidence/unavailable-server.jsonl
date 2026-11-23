@@ -1,0 +1,10 @@
+{"timestamp": "2026-11-23 19:50:36,350", "level": "ERROR", "logger": "wardrobe_api", "message": "model_load_failed", "error_type": "ModelUnavailableError"}
+{"timestamp": "2026-11-23 19:50:36,507", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "0a5d5281-bdcf-431c-bd84-a147a13d421d", "status": 200, "latency_ms": 1.692}
+INFO:     127.0.0.1:50422 - "GET /health HTTP/1.1" 200 OK
+{"timestamp": "2026-11-23 19:50:36,525", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "befe9ebc-01fa-457c-990a-a9833a9f21ce", "status": 200, "latency_ms": 0.812}
+INFO:     127.0.0.1:50425 - "GET /health HTTP/1.1" 200 OK
+{"timestamp": "2026-11-23 19:50:36,528", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "af79bc51-1bd5-49cc-a8c4-6f6bf7b6b887", "status": 503, "latency_ms": 0.829}
+INFO:     127.0.0.1:50426 - "GET /ready HTTP/1.1" 503 Service Unavailable
+{"timestamp": "2026-11-23 19:50:36,579", "level": "WARNING", "logger": "wardrobe_api", "message": "inference_unavailable", "trace_id": "ccd93a73-15e2-4532-a6aa-ba5450eaac9c", "error_type": "RuntimeError"}
+{"timestamp": "2026-11-23 19:50:36,579", "level": "INFO", "logger": "wardrobe_api", "message": "http_request", "trace_id": "ccd93a73-15e2-4532-a6aa-ba5450eaac9c", "status": 503, "latency_ms": 24.563}
+INFO:     127.0.0.1:50427 - "POST /api/v1/predict HTTP/1.1" 503 Service Unavailable

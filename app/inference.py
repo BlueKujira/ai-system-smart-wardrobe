@@ -1,56 +1,51 @@
-import os
 import json
+from pathlib import Path
+from threading import Lock
 import numpy as np
-import tensorflow as tf
+from app.model_compat import load_model
 from app.schemas import ModelUnavailableError
 
 class CNNModel:
-    MODEL_VERSION = '1.0.0'
-    
+    MODEL_VERSION = "1.0.0"
+
     def __init__(self, model_path, mappings_path):
-        if not os.path.exists(model_path):
-            raise ModelUnavailableError(f'Модель не найдена: {model_path}')
-        if not os.path.exists(mappings_path):
-            raise ModelUnavailableError(f'Маппинги не найдены: {mappings_path}')
-        
+        if not Path(model_path).is_file() or not Path(mappings_path).is_file():
+            raise ModelUnavailableError("Модель или справочники не найдены")
         try:
-            self.model = tf.keras.models.load_model(model_path)
-            
-            with open(mappings_path, 'r', encoding='utf-8') as f:
-                self.mappings = json.load(f)
-            
-            self.attributes = list(self.mappings.keys())
-        except Exception as e:
-            raise ModelUnavailableError(f'Ошибка загрузки модели: {e}')
-    
-    def predict(self, img_array):
-        try:
-            preds = self.model.predict(img_array)
-            return {
-                attr: int(np.argmax(preds[attr][0]))
-                for attr in self.attributes
-            }
-        except Exception as e:
-            raise ModelUnavailableError(f'Ошибка предсказания: {e}')
-    
+            self.model = load_model(model_path)
+            self.mappings = json.loads(Path(mappings_path).read_text(encoding="utf-8"))
+            self.attributes = list(self.mappings)
+            self.image_size = int(self.model.input_shape[1])
+            for name, mapping in self.mappings.items():
+                if set(mapping.values()) != set(range(len(mapping))):
+                    raise ValueError("Non-contiguous class mapping")
+                if self.model.get_layer(name).units != len(mapping):
+                    raise ValueError("Output size does not match mapping")
+            self.lock = Lock()
+        except Exception as exc:
+            raise ModelUnavailableError("Ошибка загрузки модели") from exc
+
     def predict_with_confidence(self, img_array):
         try:
-            preds = self.model.predict(img_array, verbose=0)
-            
-            attrs = {}
-            confidences = []
-            
+            with self.lock:
+                preds = self.model(img_array, training=False)
+            attrs, confidences = {}, []
             for attr in self.attributes:
-                probs = preds[attr][0]
+                probs = np.asarray(preds[attr])[0]
+                if (probs.shape != (len(self.mappings[attr]),) or not np.isfinite(probs).all()
+                    or np.any(probs < 0) or np.any(probs > 1)
+                    or not np.isclose(probs.sum(), 1, atol=1e-3)):
+                    raise ValueError("Invalid model output")
                 idx = int(np.argmax(probs))
                 attrs[attr] = idx
                 confidences.append(float(probs[idx]))
-            
-            avg_conf = sum(confidences) / len(confidences)
-            return attrs, avg_conf
-        except Exception as e:
-            raise ModelUnavailableError(f'Ошибка предсказания: {e}')
-    
+            return attrs, float(np.mean(confidences))
+        except Exception as exc:
+            raise ModelUnavailableError("Ошибка предсказания") from exc
+
+    def predict(self, img_array):
+        return self.predict_with_confidence(img_array)[0]
+
     @property
     def version(self):
         return self.MODEL_VERSION

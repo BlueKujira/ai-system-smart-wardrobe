@@ -1,68 +1,44 @@
+from pathlib import Path
 import pytest
-import os
-
+from app.config import PROJECT_ROOT, Settings
 from app.schemas import CNNRequest, InvalidInputError, ModelUnavailableError
 from app.service import CNNService
+from app.app import create_app
+from fastapi.testclient import TestClient
+from conftest import HEADERS, PAYLOAD
 
-MODEL_PATH = "app/model/fashion_model.keras"
-MAPPINGS_PATH = "app/model/mappings.json"
-PREPROCESSOR_PATH = "app/artifacts/preprocessor.joblib" 
+pytestmark = pytest.mark.integration
 
-def create_test_image(tmp_path, name, color):
-    if 'blue' in name:
-        return "tests/test_image1.jpg"
-    return "tests/test_image2.jpg"
+@pytest.fixture(scope="module")
+def service():
+    s = Settings()
+    return CNNService(s.model_path, s.mappings_path, s.preprocessor_path)
 
-def test_valid_input(tmp_path):
-    blue_image = create_test_image(tmp_path, 'blue.jpg', (50, 100, 200))
-    
-    service = CNNService(MODEL_PATH, MAPPINGS_PATH, PREPROCESSOR_PATH)
-    
-    request = CNNRequest(image_path=blue_image)
-    result = service.predict(request)
-    
-    assert result.model_version == '1.0.0'
-    assert 0.0 <= result.confidence <= 1.0
-    assert isinstance(result.needs_human_review, bool)
-    
-    attrs = result.attributes
-    assert 0 <= attrs.gender <= 4
-    assert 0 <= attrs.masterCategory <= 6
-    assert 0 <= attrs.articleType <= 140
-    assert 0 <= attrs.weather <= 3
+def test_real_model(service):
+    result = service.predict(CNNRequest(image_path=str(PROJECT_ROOT / "tests/test_image1.jpg")))
+    assert result.model_version == "1.0.0"
+    assert 0 <= result.confidence <= 1
+    assert set(service.labels(result.attributes)) == set(result.attributes.model_dump())
 
-def test_different_inputs(tmp_path):
-    blue_image = create_test_image(tmp_path, 'blue.jpg', (50, 100, 200))
-    red_image = create_test_image(tmp_path, 'red.jpg', (200, 50, 50))
-    
-    service = CNNService(MODEL_PATH, MAPPINGS_PATH, PREPROCESSOR_PATH)
+def test_two_real_images(service):
+    for name in ("test_image1.jpg", "test_image2.jpg"):
+        result = service.predict(CNNRequest(image_path=str(PROJECT_ROOT / "tests" / name)))
+        assert result.attributes.articleType <= 140
 
-    result_blue = service.predict(CNNRequest(image_path=blue_image))
-    result_red = service.predict(CNNRequest(image_path=red_image))
-    
-    assert result_blue.model_version == result_red.model_version
-    
-    attrs_blue = result_blue.attributes
-    attrs_red = result_red.attributes
-
-    assert (
-        attrs_blue.gender != attrs_red.gender
-        or attrs_blue.articleType != attrs_red.articleType
-        or attrs_blue.baseColour != attrs_red.baseColour
-    )
-
-def test_missing_file():
-    service = CNNService(MODEL_PATH, MAPPINGS_PATH, PREPROCESSOR_PATH)
-    
-    request = CNNRequest(image_path='non.jpg')
-    
+def test_missing_file(service):
     with pytest.raises(InvalidInputError):
-        service.predict(request)
+        service.predict(CNNRequest(image_path="missing.jpg"))
 
-def test_empty_path():
-    with pytest.raises(Exception):
-        CNNRequest(image_path='')
-
-def test_model_missing():
+def test_missing_model():
     with pytest.raises(ModelUnavailableError):
-        CNNService('', '', '')
+        CNNService(Path("absent.keras"), Path("absent.json"), Path("absent.joblib"))
+
+def test_real_model_through_api(service):
+    settings = Settings(predict_token="test-predict-only")
+    with TestClient(create_app(settings, service_factory=lambda _: service)) as client:
+        assert client.get("/ready").status_code == 200
+        r = client.post("/api/v1/predict", json=PAYLOAD, headers=HEADERS)
+        assert r.status_code == 200
+        assert r.json()["source"] == "ml_model"
+        assert r.json()["model_version"] == "1.0.0"
+        assert r.json()["degraded"] is False

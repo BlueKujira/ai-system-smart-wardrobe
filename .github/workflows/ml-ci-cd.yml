@@ -1,42 +1,51 @@
-name: Smart Wardrobe CI/CD
-
+name: Smart Wardrobe Labs 7 and 8
 on:
   push:
-    branches: [ main ]
+    branches: [main, "codex/**"]
   pull_request:
-    branches: [ main ]
-
+  workflow_dispatch:
 jobs:
-  test-and-build:
+  frontend-tests:
     runs-on: ubuntu-latest
-    
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: "pip"
-
+          cache: pip
+          cache-dependency-path: |
+            frontend/requirements.txt
+            frontend/requirements-dev.txt
+      - name: Install frontend dependencies
+        run: python -m pip install -r frontend/requirements-dev.txt
+      - name: Client contracts, failure handling, CSV and Streamlit interaction tests
+        run: python -m pytest tests_frontend -q
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            app/requirements.txt
+            requirements-dev.txt
       - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: API, resilience, limiter and actual model tests
+        run: python -m pytest -m "not live" -q
+      - name: Build container
+        run: docker build -f dockerfile -t wardrobe-api:lab7 .
+      - name: Real HTTP checks in container
+        shell: bash
         run: |
-          pip install -r app/requirements.txt
-          pip install pytest requests
-
-      - name: Run tests
-        run: python -m pytest tests/test_api.py tests/test_cnn.py -v
-        env:
-          PYTHONPATH: .
-
-      - name: Build Docker image
-        run: docker build -t wardrobe-api:${{ github.sha }} .
-
-      - name: Smoke test container
-        run: |
-          docker run -d -p 8000:8000 --name test-api wardrobe-api:${{ github.sha }}
-          sleep 15
-          curl --fail http://localhost:8000/health
-          docker stop test-api
-
+          export APP_DEMO_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
+          echo "::add-mask::$APP_DEMO_TOKEN"
+          docker run -d -p 8000:8000 --env APP_DEMO_TOKEN --name wardrobe-lab7 wardrobe-api:lab7
+          trap 'docker logs wardrobe-lab7; docker stop wardrobe-lab7' EXIT
+          for i in {1..90}; do
+            if curl --silent --fail http://127.0.0.1:8000/ready; then break; fi
+            sleep 2
+          done
+          LIVE_API_URL=http://127.0.0.1:8000 python -m pytest tests/test_container.py -q

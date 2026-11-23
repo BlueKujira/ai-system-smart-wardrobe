@@ -1,0 +1,85 @@
+[
+  {
+    "check": "real image uploaded",
+    "status": "passed",
+    "image_id": "2168af06-236f-4eb8-b015-3448bfed6294"
+  },
+  {
+    "check": "actual CNN via HTTP and validated client",
+    "status": "passed",
+    "body": {
+      "trace_id": "2656996d-d833-44a9-aac2-4d6580101b5e",
+      "item_id": "LIVE8_001",
+      "source": "ml_model",
+      "attributes": {
+        "gender": 2,
+        "masterCategory": 1,
+        "subCategory": 18,
+        "articleType": 103,
+        "baseColour": 4,
+        "season": 2,
+        "usage": 0,
+        "weather": 2
+      },
+      "attribute_labels": {
+        "gender": "Men",
+        "masterCategory": "Apparel",
+        "subCategory": "Innerwear",
+        "articleType": "Shirts",
+        "baseColour": "Brown",
+        "season": "Summer",
+        "usage": "Casual",
+        "weather": "Sunny"
+      },
+      "confidence": 0.741616000022207,
+      "model_version": "1.0.0",
+      "needs_human_review": false,
+      "decision": "classified",
+      "threshold_used": 0.5,
+      "degraded": false,
+      "timestamp_utc": "2026-11-23T15:23:18.628651Z",
+      "latency_ms": 32.998200000292854
+    }
+  },
+  {
+    "check": "HTTP 401",
+    "status": "passed"
+  },
+  {
+    "check": "HTTP 403",
+    "status": "passed"
+  },
+  {
+    "check": "HTTP 422",
+    "status": "passed"
+  },
+  {
+    "check": "rules outfit from manually entered sample wardrobe",
+    "status": "passed",
+    "body": {
+      "trace_id": "5ce67501-6b05-4842-9b56-e3ca30459b06",
+      "outfit_id": "6595c725-e9da-442d-bc56-3ef00c45f28c",
+      "source": "rules",
+      "policy_version": "1.0.0",
+      "item_ids": [
+        "demo_sweater",
+        "demo_jeans",
+        "demo_sneakers",
+        "demo_coat"
+      ],
+      "complete": true,
+      "missing_categories": [],
+      "explanation": "Подбор по категориям, сезону и поводу. Сочетаемость цветов и посадка не оцениваются.",
+      "warnings": [],
+      "timestamp_utc": "2026-11-23T15:23:18.728545Z"
+    }
+  },
+  {
+    "check": "excluded shoes do not reappear; incomplete outfit",
+    "status": "passed"
+  },
+  {
+    "check": "CSV with real success and errors, no secrets or fake error score",
+    "status": "passed"
+  }
+]

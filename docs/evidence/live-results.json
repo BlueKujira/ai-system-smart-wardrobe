@@ -1,0 +1,238 @@
+[
+  {
+    "scenario": "real",
+    "check": "real: health",
+    "expected_status": 200,
+    "actual_status": 200,
+    "body": {
+      "status": "ok"
+    }
+  },
+  {
+    "scenario": "real_model",
+    "check": "ready",
+    "expected_status": 200,
+    "actual_status": 200,
+    "body": {
+      "status": "ready",
+      "model_loaded": true,
+      "model_version": "1.0.0"
+    }
+  },
+  {
+    "scenario": "real_model",
+    "check": "actual model prediction",
+    "expected_status": 200,
+    "actual_status": 200,
+    "body": {
+      "trace_id": "bd2ce078-f1ff-495c-8da7-19e840fb9e79",
+      "item_id": "DEMO_001",
+      "source": "ml_model",
+      "attributes": {
+        "gender": 2,
+        "masterCategory": 1,
+        "subCategory": 18,
+        "articleType": 103,
+        "baseColour": 4,
+        "season": 2,
+        "usage": 0,
+        "weather": 2
+      },
+      "attribute_labels": {
+        "gender": "Men",
+        "masterCategory": "Apparel",
+        "subCategory": "Innerwear",
+        "articleType": "Shirts",
+        "baseColour": "Brown",
+        "season": "Summer",
+        "usage": "Casual",
+        "weather": "Sunny"
+      },
+      "confidence": 0.742979205080441,
+      "model_version": "1.0.0",
+      "needs_human_review": false,
+      "decision": "classified",
+      "threshold_used": 0.5,
+      "degraded": false,
+      "timestamp_utc": "2026-11-23T14:50:33.046858Z",
+      "latency_ms": 93.38519999801065
+    }
+  },
+  {
+    "scenario": "real_model",
+    "check": "missing token",
+    "expected_status": 401,
+    "actual_status": 401,
+    "body": {
+      "detail": "Недействительные учетные данные",
+      "trace_id": "c79a6089-1ac1-4f2d-8ce9-7f545c22288e"
+    }
+  },
+  {
+    "scenario": "real_model",
+    "check": "wrong token",
+    "expected_status": 401,
+    "actual_status": 401,
+    "body": {
+      "detail": "Недействительные учетные данные",
+      "trace_id": "fbbc7ac2-ce5b-4aea-8094-738a1b9056ce"
+    }
+  },
+  {
+    "scenario": "real_model",
+    "check": "forbidden action",
+    "expected_status": 403,
+    "actual_status": 403,
+    "body": {
+      "detail": "Действие запрещено",
+      "trace_id": "4e509df1-bd9c-465a-9204-fb9af0839976"
+    }
+  },
+  {
+    "scenario": "real_model",
+    "check": "invalid schema",
+    "expected_status": 422,
+    "actual_status": 422,
+    "body": {
+      "trace_id": "7da91405-19f5-4c28-bbd3-dbb6956148ec",
+      "detail": [
+        {
+          "loc": [
+            "body",
+            "image_path"
+          ],
+          "type": "string_too_short",
+          "msg": "String should have at least 1 character"
+        }
+      ]
+    }
+  },
+  {
+    "scenario": "real_model",
+    "check": "missing image",
+    "expected_status": 422,
+    "actual_status": 422,
+    "body": {
+      "detail": "Изображение не найдено или превышает 5 МБ",
+      "trace_id": "d63c6b74-ca06-495e-8afb-bacf3941d811"
+    }
+  },
+  {
+    "scenario": "real_model",
+    "check": "quota exceeded",
+    "expected_status": 429,
+    "actual_status": 429,
+    "body": {
+      "detail": "Лимит запросов исчерпан",
+      "trace_id": "c014ea38-38c1-42fa-bc29-598f7fc1add1"
+    }
+  },
+  {
+    "scenario": "real_model",
+    "check": "window expired",
+    "expected_status": 200,
+    "actual_status": 200,
+    "body": {
+      "trace_id": "42e20cc1-9973-4bd1-838b-2d3e9b6a70a5",
+      "item_id": "DEMO_001",
+      "source": "ml_model",
+      "attributes": {
+        "gender": 2,
+        "masterCategory": 1,
+        "subCategory": 18,
+        "articleType": 103,
+        "baseColour": 4,
+        "season": 2,
+        "usage": 0,
+        "weather": 2
+      },
+      "attribute_labels": {
+        "gender": "Men",
+        "masterCategory": "Apparel",
+        "subCategory": "Innerwear",
+        "articleType": "Shirts",
+        "baseColour": "Brown",
+        "season": "Summer",
+        "usage": "Casual",
+        "weather": "Sunny"
+      },
+      "confidence": 0.742979205080441,
+      "model_version": "1.0.0",
+      "needs_human_review": false,
+      "decision": "classified",
+      "threshold_used": 0.5,
+      "degraded": false,
+      "timestamp_utc": "2026-11-23T14:50:35.389184Z",
+      "latency_ms": 44.882599999255035
+    }
+  },
+  {
+    "scenario": "unavailable",
+    "check": "unavailable: health",
+    "expected_status": 200,
+    "actual_status": 200,
+    "body": {
+      "status": "ok"
+    }
+  },
+  {
+    "scenario": "unavailable",
+    "check": "unavailable: readiness",
+    "expected_status": 503,
+    "actual_status": 503,
+    "body": {
+      "detail": "Модель недоступна",
+      "trace_id": "af79bc51-1bd5-49cc-a8c4-6f6bf7b6b887"
+    }
+  },
+  {
+    "scenario": "unavailable",
+    "check": "unavailable: predict",
+    "expected_status": 503,
+    "actual_status": 503,
+    "body": {
+      "detail": "Распознавание недоступно",
+      "trace_id": "ccd93a73-15e2-4532-a6aa-ba5450eaac9c"
+    }
+  },
+  {
+    "scenario": "fallback",
+    "check": "fallback: health",
+    "expected_status": 200,
+    "actual_status": 200,
+    "body": {
+      "status": "ok"
+    }
+  },
+  {
+    "scenario": "fallback",
+    "check": "fallback: readiness",
+    "expected_status": 503,
+    "actual_status": 503,
+    "body": {
+      "detail": "Модель недоступна",
+      "trace_id": "f87cb1b3-70f3-4478-a1f7-64a2cc413a4e"
+    }
+  },
+  {
+    "scenario": "fallback",
+    "check": "fallback: predict",
+    "expected_status": 200,
+    "actual_status": 200,
+    "body": {
+      "trace_id": "2867f6c1-08ee-4a5f-bc8e-1f4437d2fd36",
+      "item_id": "DEMO_001",
+      "source": "fallback_rule",
+      "attributes": null,
+      "attribute_labels": null,
+      "confidence": null,
+      "model_version": "unavailable",
+      "needs_human_review": true,
+      "decision": "manual_check",
+      "threshold_used": 0.5,
+      "degraded": true,
+      "timestamp_utc": "2026-11-23T14:50:37.685603Z",
+      "latency_ms": 24.886599996534642
+    }
+  }
+]
