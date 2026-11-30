@@ -8,5 +8,5 @@ data/
 docs/
 tests/
 *.csv
-.db
-.pt
+*.db
+*.pt
