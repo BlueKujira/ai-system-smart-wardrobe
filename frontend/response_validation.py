@@ -5,7 +5,6 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 class CNNAttributes(BaseModel):
     model_config = ConfigDict(allow_inf_nan=False)
-
     gender: int = Field(ge=0, le=4)
     masterCategory: int = Field(ge=0, le=6)
     subCategory: int = Field(ge=0, le=44)
@@ -27,6 +26,7 @@ class ApiResponse(BaseModel):
     trace_id: UUID
     source: str = Field(description="Источник ответа")
     attributes: CNNAttributes | None = None
+    image_path: str 
     model_version: str                              
     needs_human_review: bool
     confidence: float | None = Field(default=None, ge=0.0, le=1.0)
@@ -46,3 +46,8 @@ class ApiResponse(BaseModel):
         if m.timestamp_utc.tzinfo is None:
             raise ValueError("Время должно содержать часовой пояс")
         return self
+
+class OutfitApiResponse(BaseModel):
+    items: list[dict]
+    model_version: str
+    needs_human_review: bool

@@ -33,6 +33,7 @@ class CNNService:
         
         return CNNResult(
             trace_id="test-trace-id",
+            image_path=request.image_path,
             source="model", 
             attributes=prediction,
             confidence=round(confidence, 4),

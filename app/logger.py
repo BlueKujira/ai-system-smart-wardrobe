@@ -15,7 +15,7 @@ class JSONFormatter(logging.Formatter):
 
         return json.dumps(log_obj, ensure_ascii=False)
 
-def get_json_logger(name: str = "wardrobe_service") -> logging.Logger:
+def get_json_logger(name: str = "wardrobe_service"):
     logger = logging.getLogger(name)
     logger.setLevel(logging.INFO)
     

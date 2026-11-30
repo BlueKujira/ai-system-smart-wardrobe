@@ -1,10 +1,9 @@
-# frontend/app.py
 import os
 from datetime import datetime, timezone
 from time import perf_counter
 import pandas as pd
 import streamlit as st
-from api_client import request_prediction, ApiClientError
+from api_client import request_prediction, request_outfit, save_wardrobe, ApiClientError
 
 st.set_page_config(page_title="Умный гардероб — атрибуты одежды")
 st.title("Умный гардероб")
@@ -13,11 +12,9 @@ api_url = os.getenv("API_URL", "http://127.0.0.1:8000")
 token = os.getenv("API_TOKEN", "")
 st.session_state.setdefault("history", [])
 
+st.subheader("Определение атрибутов одежды")
 with st.form("cnn"):
-    image_path = st.text_input(
-        "Путь к изображению (на сервере)",
-        value="tests/sample.jpg",
-    )
+    image_path = st.text_input("Путь к изображению (на сервере)", value="tests/sample.jpg")
     submitted = st.form_submit_button("Определить атрибуты")
 
 if submitted:
@@ -34,8 +31,6 @@ if submitted:
         except ApiClientError as exc:
             st.error(exc.message)
             st.warning("Результат по этому обращению не сформирован.")
-            if exc.retry_after:
-                st.info(f"Рекомендация Retry-After: {exc.retry_after}")
             row.update(status="error", error_code=exc.code)
         else:
             m = result.metadata
@@ -48,34 +43,76 @@ if submitted:
                 st.info("Атрибуты определены моделью.")
 
             if result.attributes is not None:
-                st.json(result.attributes.model_dump())
+                st.write("Определенные атрибуты:")
+                attrs_dict = result.attributes.model_dump()
+                df_attrs = pd.DataFrame(list(attrs_dict.items()), columns=["Атрибут", "Значение"])
+                st.dataframe(df_attrs, hide_index=True)
             else:
                 st.write("Атрибуты не предоставлены.")
 
             if result.confidence is not None:
                 st.metric("Уверенность", f"{result.confidence:.3f}")
-            else:
-                st.write("Численная уверенность не предоставлена.")
-
+            
             st.write("Источник:", result.source)
             st.write("Версия модели:", result.model_version)
             st.write("ID обращения:", str(result.trace_id))
-            if m is not None:
-                st.write("Время ответа сервера:", m.timestamp_utc.isoformat())
-                st.write("Длительность на сервере, мс:", m.latency_ms)
-
-            row.update(
-                status="degraded" if degraded else "success",
-                confidence=result.confidence,
-                source=result.source,
-                model_version=result.model_version,
-                trace_id=str(result.trace_id),
-                needs_human_review=result.needs_human_review,
-            )
+            
+            row.update(status="degraded" if degraded else "success", confidence=result.confidence, source=result.source, trace_id=str(result.trace_id))
         finally:
             row["client_ms"] = (perf_counter() - started) * 1000
             st.session_state["history"].append(row)
 
-st.subheader("История текущего сеанса")
-if st.button("Очистить историю"):
-    st.session_state["history"] = []
+st.divider()
+st.subheader("Гардеробом")
+
+if "user_id" not in st.session_state:
+    st.session_state["user_id"] = "user_demo_01"
+
+st.write(f"Ваш ID пользователя: `{st.session_state['user_id']}`")
+
+with st.form("save_wardrobe_form"):
+    st.write("Сохранить вещь в гардероб")
+    save_image_path = st.text_input("Путь к изображению для сохранения", value="tests/sample.jpg")
+    save_submitted = st.form_submit_button("Сохранить вещь в БД")
+
+if save_submitted:
+    try:
+        with st.spinner("Определяем атрибуты"):
+            cnn_res = request_prediction(api_url, token, {"image_path": save_image_path})
+        if cnn_res.attributes:
+            payload = {
+                "user_id": st.session_state["user_id"],
+                "image_path": save_image_path,
+                **cnn_res.attributes.model_dump()
+            }
+            with st.spinner("Сохраняем в БД"):
+                save_res = save_wardrobe(api_url, token, payload)
+            st.success(f"{save_res['message']} (ID вещи: {save_res['id']})")
+        else:
+            st.error("Нет атрибутов")
+    except ApiClientError as e:
+        st.error(f"Ошибка: {e.message}")
+
+with st.form("outfit_form"):
+    st.write("Собрать образ из вещей в гардеробе")
+    query_json = st.text_area("Атрибуты для поиска", value='{"gender": 4, "season": 2, "usage": 1, "masterCategory": 1, "subCategory": 2, "articleType": 3, "baseColour": 4, "weather": 2}', height=100)
+    outfit_submitted = st.form_submit_button("Собрать образ из БД")
+
+if outfit_submitted:
+    try:
+        import json
+        query_attrs = json.loads(query_json)
+        payload = {"user_id": st.session_state["user_id"], "query_attrs": query_attrs}
+        
+        with st.spinner("Собираем образ"):
+            outfit_res = request_outfit(api_url, token, payload)
+        
+        if outfit_res.items:
+            st.success(f"Образ собран Модель: {outfit_res.model_version}")
+            st.dataframe(pd.DataFrame(outfit_res.items))
+        else:
+            st.warning("Не удалось подобрать вещи")
+    except ApiClientError as e:
+        st.error(f"Ошибка: {e.message}")
+    except Exception as e:
+        st.error(f"Ошибка парсинга JSON: {e}")
