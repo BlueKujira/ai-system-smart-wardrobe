@@ -108,7 +108,7 @@ def test_transport_errors_are_translated_and_chained(post, error_type, code, mes
     (201, "Неожиданный ответ сервиса"),
     (204, "Неожиданный ответ сервиса"),
     (302, "Неожиданный ответ сервиса"),
-    (400, "Неожиданный ответ сервиса"),
+    (400, "Изображение не найдено или не удалось его прочитать. Проверьте путь к файлу на сервере API."),
     (404, "Неожиданный ответ сервиса"),
 ])
 def test_non_200_status_is_rejected_without_parsing_json(post, status, message):

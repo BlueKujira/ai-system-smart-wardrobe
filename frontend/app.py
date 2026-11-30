@@ -10,11 +10,12 @@ st.title("Умный гардероб")
 st.caption("Учебная система. Не используется для автоматических решений.")
 api_url = os.getenv("API_URL", "http://127.0.0.1:8000")
 token = os.getenv("API_TOKEN", "")
+default_image_path = os.getenv("SAMPLE_IMAGE_PATH", "tests/test_image1.jpg")
 st.session_state.setdefault("history", [])
 
 st.subheader("Определение атрибутов одежды")
 with st.form("cnn"):
-    image_path = st.text_input("Путь к изображению (на сервере)", value="tests/sample.jpg")
+    image_path = st.text_input("Путь к изображению (на сервере)", value=default_image_path)
     submitted = st.form_submit_button("Определить атрибуты")
 
 if submitted:
@@ -72,7 +73,7 @@ st.write(f"Ваш ID пользователя: `{st.session_state['user_id']}`")
 
 with st.form("save_wardrobe_form"):
     st.write("Сохранить вещь в гардероб")
-    save_image_path = st.text_input("Путь к изображению для сохранения", value="tests/sample.jpg")
+    save_image_path = st.text_input("Путь к изображению для сохранения", value=default_image_path)
     save_submitted = st.form_submit_button("Сохранить вещь в БД")
 
 if save_submitted:
