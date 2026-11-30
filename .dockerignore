@@ -10,3 +10,4 @@ tests/
 *.csv
 *.db
 *.pt
+!app/model/wardrobe_selector.pt
